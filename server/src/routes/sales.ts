@@ -562,6 +562,11 @@ salesRouter.get(
         cashier: { select: { name: true } },
         customer: { select: { name: true } },
         refunds: { include: { items: true } },
+        // Only ever populated for a SPLIT sale (see the SalePayment model
+        // comment) — without this, a split sale's own history/receipt view
+        // had the per-method breakdown recorded server-side the whole time
+        // but never actually sent back to show it.
+        splitPayments: true,
       },
       orderBy: { createdAt: "desc" },
       // Scoped to one cashier (an employee's sales history), an explicit

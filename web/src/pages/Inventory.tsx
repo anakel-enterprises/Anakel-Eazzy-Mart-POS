@@ -239,7 +239,22 @@ export function Inventory() {
 
         {showForm && (
           <Card>
-            <form onSubmit={(e) => void handleSubmit(e)} className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3">
+            <form
+              onSubmit={(e) => void handleSubmit(e)}
+              // A USB/Bluetooth barcode scanner types its digits and then
+              // sends an Enter keystroke to mark the end of the scan — by
+              // the time the Barcode field is reached, Name and Price (the
+              // only required fields) are typically already filled in, so
+              // that Enter silently submitted the whole form early instead
+              // of just landing the scanned value. Only an explicit click
+              // on "Save product" should submit this form now.
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && e.target instanceof HTMLElement && e.target.tagName !== "BUTTON") {
+                  e.preventDefault();
+                }
+              }}
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3"
+            >
               <ClearableInput
                 required
                 placeholder="Name"

@@ -177,6 +177,7 @@ export function SalesHistoryPanel({ cashierId, employeeName, description, onClos
           lineTotal: i.unitPrice * i.quantity,
         })),
         customer: s.customerName ? { name: s.customerName } : null,
+        splitPayments: s.splitPayments?.map((p, i) => ({ id: `${s.clientId}-split-${i}`, method: p.method, amount: p.amount })),
         syncFailed: s.syncStatus === "error" ? s.syncError || "Rejected by the server" : undefined,
       }));
     return [...overlay, ...sales].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -464,6 +465,16 @@ export function SalesHistoryPanel({ cashierId, employeeName, description, onClos
                           </button>
                         )}
                       </div>
+                      {s.paymentMethod === "SPLIT" && s.splitPayments && s.splitPayments.length > 0 && (
+                        <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-brand-inkMuted">
+                          {s.splitPayments.map((p) => (
+                            <span key={p.id}>
+                              {PAYMENT_METHOD_LABELS[p.method as PaymentMethod] ?? p.method}:{" "}
+                              <span className="text-brand-ink">{currencyFmt.format(Number(p.amount))}</span>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                       {s.isBackdated && (
                         <div className="mb-2 text-xs font-semibold text-brand-warn">
                           Dated to {createdAt.toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })} — actually entered{" "}
