@@ -102,6 +102,14 @@ export interface RefundRow {
   items: RefundItemRow[];
 }
 
+// One payment method's share of a SPLIT sale's total — only ever present
+// when paymentMethod is "SPLIT" (see the server's SalePayment model).
+export interface SplitPaymentRow {
+  id: string;
+  method: string;
+  amount: string | number;
+}
+
 export interface SaleHistoryRow {
   id: string;
   createdAt: string;
@@ -132,6 +140,11 @@ export interface SaleHistoryRow {
   // unsynced sale is refunded by shrinking what's still queued to sync
   // (refundPendingSale) rather than recording a refund server-side.
   refunds?: RefundRow[];
+  // The per-method breakdown for a SPLIT sale (e.g. how much was cash vs.
+  // M-Pesa). Only ever meaningful when paymentMethod is "SPLIT" — absent
+  // for every other payment method, and for a sale rung up offline before
+  // this field existed.
+  splitPayments?: SplitPaymentRow[];
   // Set only for an offline-overlay row whose sync has actually been
   // rejected by the server on every retry so far (as opposed to merely
   // still waiting for connectivity) — the reason why, so it can be shown
